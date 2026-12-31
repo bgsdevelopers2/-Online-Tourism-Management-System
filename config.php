@@ -19,7 +19,13 @@ $conn = $db;
 function redirect($url = '')
 {
     if (!empty($url)) {
-        $target = preg_match('#^https?://#i', $url) ? $url : base_url . ltrim($url, '/');
+        if (preg_match('#^https?://#i', $url)) {
+            $target = $url;
+        } elseif ($url === './' || $url === '.') {
+            $target = base_url;
+        } else {
+            $target = base_url . preg_replace('#^\.?/+#', '', $url);
+        }
         if (!headers_sent()) {
             header('Location: ' . $target);
             exit;

@@ -104,28 +104,21 @@ if (!function_exists('tms_sanitize_rich_html')) {
 if (!function_exists('tms_detect_base_url')) {
     function tms_detect_base_url(): string
     {
-        if (PHP_SAPI === 'cli' || empty($_SERVER['HTTP_HOST'])) {
-            return '/';
-        }
-
-        $scheme = tms_is_https() ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'];
-        // Sanitize Host header against CRLF / invalid chars
-        if (!preg_match('/^[a-zA-Z0-9.\-:\[\]]+$/', $host)) {
+        if (PHP_SAPI === 'cli' || empty($_SERVER['SCRIPT_NAME'])) {
             return '/';
         }
 
         $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
         $dir = dirname($scriptName);
         if ($dir === '/' || $dir === '\\' || $dir === '.') {
-            $path = '/';
-        } else {
-            // If called from /admin/... or /classes/..., normalize to app root
-            $path = preg_replace('#/(admin|classes|includes)(/.*)?$#', '', $dir);
-            $path = rtrim($path, '/') . '/';
+            return '/';
         }
 
-        return $scheme . '://' . $host . $path;
+        // If called from /admin/... or /classes/... or /includes/..., normalize to app root
+        $path = preg_replace('#/(admin|classes|includes)(/.*)?$#', '', $dir);
+        $path = rtrim((string) $path, '/') . '/';
+
+        return $path === '' ? '/' : $path;
     }
 }
 

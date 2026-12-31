@@ -55,7 +55,7 @@ $(document).ready(function(){
 				if (resp) {
 					var data = (typeof resp === 'object') ? resp : JSON.parse(resp);
 					if (data.status === 'success') {
-						location.replace(_base_url_ + 'admin');
+						location.replace(_base_url_ + 'admin/');
 						return;
 					} else if (data.status === 'incorrect') {
 						var _frm = $('#login-frm');

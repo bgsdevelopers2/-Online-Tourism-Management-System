@@ -3,10 +3,10 @@ FROM php:8.2-apache
 # Verify cURL extension is present (built into php:8.2-apache)
 RUN php -r "if (!extension_loaded('curl')) { fwrite(STDERR, 'Missing curl extension' . PHP_EOL); exit(1); }"
 
-# Enable required Apache modules and allow .htaccess overrides
-RUN a2enmod rewrite headers \
+# Enable required Apache modules, proxy-safe canonical redirects, and allow .htaccess overrides
+RUN a2enmod rewrite headers setenvif \
     && sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
-    && printf '<Directory /var/www/html>\n    Options -Indexes +FollowSymLinks\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/tms-security.conf \
+    && printf 'UseCanonicalName Off\nUseCanonicalPhysicalPort Off\nSetEnvIf X-Forwarded-Proto "^https$" HTTPS=on\n<Directory /var/www/html>\n    Options -Indexes +FollowSymLinks\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/tms-security.conf \
     && a2enconf tms-security
 
 WORKDIR /var/www/html
